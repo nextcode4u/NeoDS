@@ -150,8 +150,8 @@ void neoAudioStreamReset()
 {
 	u32 i;
 	for(i = 0; i < 7; i++)  {
-		NEOIPC->pAdpcmBuffer[i] = memUncached(g_adpcmaBuffer[i]);
-		NEOIPC->adpcmControl[i] = memUncached(g_adpcmControl[i]);
+		NEOIPC->pAdpcmBuffer[i] = g_adpcmaBuffer[i];
+		NEOIPC->adpcmControl[i] = g_adpcmControl[i];
 		NEOIPC->adpcmQueuePos7[i] = 0;
 		NEOIPC->adpcmQueuePos9[i] = 0;
 		NEOIPC->adpcmaFinished[i] = 0;
@@ -549,7 +549,7 @@ static s32 neoAudioSkipCommands(u32 ch, s32 adpcmQueuePos7, s32 adpcmQueuePos9)
 #endif
 
 	for(i = 0; i < commandCount; i++) {
-		const TNeoAdpcmControl* restrict pControl = &NEOIPC->adpcmControl[ch][commandIndex];
+		const TNeoAdpcmControl* restrict pControl = memUncached(&g_adpcmControl[ch][commandIndex]);
 		if(pControl->audioFrame != g_audioFrame) {
 			systemWriteLine("process break");
 			break;
@@ -587,7 +587,7 @@ static s32 neoAudioProcessChannel(u32 ch, s32 adpcmQueuePos7, s32 adpcmQueuePos9
 #endif*/
 
 	for(i = 0; i < commandCount; i++) {
-		const TNeoAdpcmControl* restrict pControl = &NEOIPC->adpcmControl[ch][commandIndex];
+		const TNeoAdpcmControl* restrict pControl = memUncached(&g_adpcmControl[ch][commandIndex]);
 		if(pControl->audioFrame != g_audioFrame) {
 			//this command will wait for the next frame (we're behind in this case)
 			ASSERTMSG((u16)(g_audioFrame + 1) == pControl->audioFrame,
@@ -611,7 +611,7 @@ static s32 neoAudioProcessChannel(u32 ch, s32 adpcmQueuePos7, s32 adpcmQueuePos9
 			}
 			ASSERTMSG(bufferPos + transferSize * 2 <= NEO_ADPCMA_BUFFER_SIZE,
 				"overflow %d + %d * 2", bufferPos, transferSize);
-			neoAudioStreamAdpcm(ch, &g_adpcmaBuffer[ch][bufferPos], transferSize);
+			neoAudioStreamAdpcm(ch, memUncached(&g_adpcmaBuffer[ch][bufferPos]), transferSize);
 			sizeToTransfer -= transferSize;
 			bufferPos += transferSize * 2; //2 samples per transfered byte
 		}
@@ -628,7 +628,7 @@ static s32 neoAudioProcessChannel(u32 ch, s32 adpcmQueuePos7, s32 adpcmQueuePos9
 	if(sizeToTransfer > 0) {
 		ASSERTMSG(bufferPos + sizeToTransfer * 2 <= NEO_ADPCMA_BUFFER_SIZE,
 			"overflow %d + %d * 2", bufferPos, sizeToTransfer);
-		neoAudioStreamAdpcm(ch, &g_adpcmaBuffer[ch][bufferPos], sizeToTransfer);
+		neoAudioStreamAdpcm(ch, memUncached(&g_adpcmaBuffer[ch][bufferPos]), sizeToTransfer);
 	}
 
 	//update arm9 queue pos to arm7 queue pos

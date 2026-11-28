@@ -29,7 +29,6 @@ void vblank_handler(void)
 
 int main(int argc, char *argv[])
 {
-	neoIPCInit();
 	//Reset the clock if needed
 	rtcReset();
 
@@ -60,29 +59,14 @@ int main(int argc, char *argv[])
     // console is pressed. It has no effect in a DS.
     setPowerButtonCB(power_button_callback);
 
-    // Read current date from the RTC and setup an interrupt to update the time
-    // regularly. The interrupt simply adds one second every time, it doesn't
-    // read the date. Reading the RTC is very slow, so it's a bad idea to do it
-    // frequently.
-    initClockIRQTimer(3);
-
-    irqEnable(IRQ_VBLANK);
+    // NeoAudio owns timer 3. Keep SDK FIFO interrupts alive for DSi SD.
+    irqEnable(IRQ_VBLANK | IRQ_VCOUNT | IRQ_TIMER3);
     REG_IME = 1;
-
+    neoIPCInit();
     neoIPCWaitCommand(NEOARM7_RESET);
 
-    while (!exit_loop)
-    {
-        const uint16_t key_mask = KEY_SELECT | KEY_START | KEY_L | KEY_R;
-        uint16_t keys_pressed = ~REG_KEYINPUT;
-
-        if ((keys_pressed & key_mask) == key_mask)
-            exit_loop = true;
-
-        swiWaitForVBlank();
-    }
-
     neoSystem7Init();
+    neoSystem7Reset();
 	neoIPCAckCommand();
 	neoSystem7Execute();
 

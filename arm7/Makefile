@@ -188,3 +188,6 @@ $(SOURCES_S) $(SOURCES_C) $(SOURCES_CPP): $(HEADERS_ASSETS)
 # --------------------------------------
 
 -include $(DEPS)
+# DrZ80 uses ARM7 load-PC calls/returns, which cannot switch to Thumb.
+# Keep its C callbacks and entry wrapper in ARM mode, as in original NeoDS.
+$(BUILDDIR)/arm7/source/NeoCpuZ80.c.o: CFLAGS += -marm

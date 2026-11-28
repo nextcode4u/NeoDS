@@ -269,7 +269,8 @@ void neoMemoryInit()
 	g_audioProgram = systemRamAlloc(audioProgramSize);
 	neoSystemLoadRegion(NEOROM_AUDIOPROGRAM, memUncached(g_audioProgram), audioProgramSize);
 	NEOIPC->audioProgramSize = audioProgramSize;
-	NEOIPC->pAudioProgram0 = memUncached(g_audioProgram);
+	// Publish the physical address: ARM7 cannot use ARM9 MPU aliases.
+	NEOIPC->pAudioProgram0 = g_audioProgram;
 	NEOIPC->audioRomSize = neoSystemRegionSize(NEOROM_AUDODATA);
 	
 	if(g_neo->romBankCount == 0) {

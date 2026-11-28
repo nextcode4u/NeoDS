@@ -1,4 +1,6 @@
 #include <nds/ipc.h>
+#include <nds/bios.h>
+#include <nds/fifocommon.h>
 #include <nds/interrupts.h>
 #include "NeoIPC.h"
 
@@ -7,7 +9,7 @@
 #include "EmuSystem.h"
 #include "NeoSystem.h"
 
-STATIC_ASSERT(sizeof(TNeoIPC) <= 2048);
+STATIC_ASSERT(sizeof(TNeoIPC) <= 1024);
 
 #else
 
@@ -28,22 +30,20 @@ static u32 g_ipcState = IPCSTATE_IDLE;
 
 static void neoIPCDelay()
 {
-	swiIntrWait(0, IRQ_IPC_SYNC);
+	// Poll shared acknowledgements without a check/sleep lost-wakeup race.
+	swiDelay(64);
 }
 
 void neoIPCInit()
 {
-	REG_IPC_FIFO_CR = IPC_FIFO_ENABLE | IPC_FIFO_SEND_CLEAR | IPC_FIFO_RECV_IRQ;
-	REG_IPC_SYNC |= IPC_SYNC_IRQ_ENABLE;
+	// The SDK owns hardware FIFO framing, including DSi SD requests.
+	// Its startup has already initialized FIFO on both processors.
 }
 
 u32 neoIPCSendCommandAsync(TNeoIPCCommand command)
 {
-	//wait for room in command fifo
-	while(REG_IPC_FIFO_CR & IPC_FIFO_SEND_FULL) continue;
-
-	REG_IPC_FIFO_TX = NEOIPC_PACK_COMMAND(command, 0);
-	IPC_SendSync(command);
+	while(!fifoSendValue32(FIFO_USER_01, NEOIPC_PACK_COMMAND(command, 0)))
+		neoIPCDelay();
 	
 #ifdef ARM9
 	NEOIPC->arm9FifoSent++;
@@ -101,9 +101,8 @@ u32 neoIPCRecvCommand()
 	ASSERT(g_ipcState == IPCSTATE_IDLE);
 
 	u32 command = 0;
-	if(!(REG_IPC_FIFO_CR & IPC_FIFO_RECV_EMPTY)) {
-		//grab command off fifo if we have one
-		command = REG_IPC_FIFO_RX;
+	if(fifoCheckValue32(FIFO_USER_01)) {
+		command = fifoGetValue32(FIFO_USER_01);
 		g_ipcState = IPCSTATE_RECVD;
 	}
 
@@ -119,7 +118,7 @@ u32 neoIPCWaitCommand(TNeoIPCCommand command)
 #endif
 
 	while(1) {
-		u32 data = neoIPCRecvCommand();
+		data = neoIPCRecvCommand();
 		if(NEOIPC_GET_COMMAND(data) == command) {
 			break;
 		} else if(data != 0) {
@@ -148,6 +147,5 @@ void neoIPCAckCommand()
 #else
 	NEOIPC->arm7FifoProcessed++;
 #endif
-	IPC_SendSync(0);
 	g_ipcState = IPCSTATE_IDLE;
 }

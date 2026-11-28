@@ -5,7 +5,8 @@
 
 #define NEO_COMMAND_QUEUE_SIZE 32
 
-#define NEOIPC_ADDR 0x027FF400
+// Uncached shared RAM on DS and DSi (the old DS mirror is cached on DSi).
+#define NEOIPC_ADDR 0x02FFF400
 
 //#define NEOIPC_Z80DAATABLE NEOIPC_ADDR
 #define NEOIPC_AUDIOPROGRAM0 (NEOIPC_ADDR)
@@ -108,8 +109,7 @@ typedef struct _TNeoIPC {
 	u8 misc; //used for random debugging things
 } TNeoIPC;
 
-//regular IPC occurs at 0x027FF000, ld script reserves 4*KB,
-//so we start ours 2*KB after
+// Reserve the legacy IPC block in the final shared-RAM page.
 #define NEOIPC ((volatile TNeoIPC*)NEOIPC_ADDR)
 
 typedef enum _TNeoIPCCommand {
