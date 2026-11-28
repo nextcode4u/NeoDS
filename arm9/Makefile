@@ -20,7 +20,7 @@ AUDIODIRS	?=
 # Defines passed to all files
 # ---------------------------
 
-DEFINES		?=
+DEFINES		?= -DNEO_SHIPPING
 
 # Libraries
 # ---------
