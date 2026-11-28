@@ -5,7 +5,8 @@
 
 #define NEO_COMMAND_QUEUE_SIZE 32
 
-// Uncached shared RAM on DS and DSi (the old DS mirror is cached on DSi).
+// Physical shared RAM. ARM9 must use the SDK's uncached alias below;
+// NeoDS relocates DTCM, so this page is not covered by its MPU region.
 #define NEOIPC_ADDR 0x02FFF400
 
 //#define NEOIPC_Z80DAATABLE NEOIPC_ADDR
@@ -109,8 +110,13 @@ typedef struct _TNeoIPC {
 	u8 misc; //used for random debugging things
 } TNeoIPC;
 
-// Reserve the legacy IPC block in the final shared-RAM page.
+// ARM7 uses the physical address; ARM9 resolves its alias during startup.
+#ifdef ARM9
+extern volatile TNeoIPC* g_neoIPC;
+#define NEOIPC g_neoIPC
+#else
 #define NEOIPC ((volatile TNeoIPC*)NEOIPC_ADDR)
+#endif
 
 typedef enum _TNeoIPCCommand {
 	NEOARM7_RESET = 1,

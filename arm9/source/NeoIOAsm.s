@@ -330,12 +330,12 @@ neoReadCtrl316:
 neoReadCoin16:
 	ldr r0, [r7, #NEO_COINREG]
 	mov r1, #0
-	ldr r2, =NEOIPC_AUDIORESULT
-	ldrb r1, [r2]
+	ldr r2, =g_neoIPC
+	ldr r2, [r2]
+	ldrb r1, [r2, #(NEOIPC_AUDIORESULT - NEOIPC_ADDR)]
 	orr r0, r0, r1, lsl #8
 	//clear high bit if command pending
-	ldr r2, =NEOIPC_AUDIOCOMMANDPENDING
-	ldrb r1, [r2]
+	ldrb r1, [r2, #(NEOIPC_AUDIOCOMMANDPENDING - NEOIPC_ADDR)]
 	cmp r1, #0
 	bicne r0, r0, #0x8000
 	bx lr

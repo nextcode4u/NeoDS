@@ -52,6 +52,7 @@ int main(int argc, char* argv[])
 {
 	neoClearContext();
 	DC_FlushAll();
+	neoIPCInit();
 	
 	memset((void*)NEOIPC, 0, sizeof(TNeoIPC));
 	//NEOIPC->arm7Ready = 0;
@@ -61,8 +62,6 @@ int main(int argc, char* argv[])
 	//NEOIPC->audioEnabled = 1;
 	NEOIPC->globalAudioEnabled = 0;
 	//NEOIPC->pZ80DaaTable = Z80DaaTable;
-
-	neoIPCInit();
 
 	guiSystemInit();
 

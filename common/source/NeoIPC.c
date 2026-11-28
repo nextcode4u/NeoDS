@@ -6,10 +6,16 @@
 
 #ifdef ARM9
 
+#include <stddef.h>
+#include <nds/system.h>
 #include "EmuSystem.h"
 #include "NeoSystem.h"
 
+volatile TNeoIPC* g_neoIPC;
+
 STATIC_ASSERT(sizeof(TNeoIPC) <= 1024);
+STATIC_ASSERT(offsetof(TNeoIPC, audioResult) == NEOIPC_AUDIORESULT - NEOIPC_ADDR);
+STATIC_ASSERT(offsetof(TNeoIPC, audioCommandPending) == NEOIPC_AUDIOCOMMANDPENDING - NEOIPC_ADDR);
 
 #else
 
@@ -36,6 +42,10 @@ static void neoIPCDelay()
 
 void neoIPCInit()
 {
+#ifdef ARM9
+	// ARM7 writes acknowledgements directly to RAM. Never cache this block.
+	g_neoIPC = (volatile TNeoIPC*)memUncached((void*)NEOIPC_ADDR);
+#endif
 	// The SDK owns hardware FIFO framing, including DSi SD requests.
 	// Its startup has already initialized FIFO on both processors.
 }
