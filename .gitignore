@@ -7,3 +7,5 @@
 *.nds
 *.o
 build
+dist/
+__pycache__/

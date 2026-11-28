@@ -1,0 +1,9 @@
+
+;@ Dave's Cyclone 68000 Emulator v0.088 - Assembler Output
+
+;@ (c) Copyright 2003 Dave, All rights reserved.
+;@ some code (c) Copyright 2005-2007 notaz, All rights reserved.
+;@ Cyclone 68000 is free for non-commercial use.
+
+;@ For commercial use, separate licencing terms must be obtained.
+

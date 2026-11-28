@@ -1,0 +1,9 @@
+
+/* DrZ80 - Header File */
+
+/* All code (c) Copyright 2004 Reesy, All rights reserved. */
+/* DrZ80 is free for non-commercial use. */
+
+/* For commercial use, separate licencing terms must be obtained. */
+
+#ifdef __cplusplus
