@@ -62,7 +62,7 @@ s32 systemOpen(const char* szFileName, bool write)
 {
 	int mode = write ? O_WRONLY | O_CREAT | O_TRUNC : O_RDONLY;
 	irqDisable(IRQ_VBLANK | IRQ_VCOUNT);
-	int fd = open(szFileName, mode);
+	int fd = open(szFileName, mode, 0666);
 	irqEnable(IRQ_VBLANK | IRQ_VCOUNT);
 	neoResetContext();
 	return fd;
