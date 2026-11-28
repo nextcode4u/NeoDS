@@ -192,7 +192,7 @@ int stringCompare(const void* a, const void* b)
 	return strcmp(*(const char**)a, *(const char**)b);
 }
 
-bool neoSystemInit()
+bool neoSystemInit(const char* directory)
 {
 
 	linearHeapInit(&g_vramHHeap, (void*)0x6898000, 32*KB);
@@ -204,10 +204,8 @@ bool neoSystemInit()
 	memset(g_romNames, 0, sizeof(g_romNames));
 
 	DIR* dir;
-	struct stat st;
-	char szFilename[256];
 
-	dir = opendir("/");
+	dir = opendir(directory);
 	if(!dir) {
 		return false;
 	}
@@ -217,8 +215,8 @@ bool neoSystemInit()
 		if (!pent)
 			break;
 
-		const char* szExt = strchr(pent->d_name, '.');
-		if(strcasecmp(".NEO", szExt)) {
+		const char* szExt = strrchr(pent->d_name, '.');
+		if(!szExt || strcasecmp(".NEO", szExt)) {
 			continue;
 		}
 
@@ -249,7 +247,7 @@ const char* neoSystemGetRomName(u32 i)
 
 bool neoSystemOpen(const char* szFileName)
 {
-	TNeoRomHeader header;
+	TNeoRomHeader header = {0};
 	int rom;
 	u32 bit;
 
@@ -264,7 +262,6 @@ bool neoSystemOpen(const char* szFileName)
 
 	if(rom < 0) {
 		guiConsoleLogf(" -> Failed!");
-		ASSERT(0);
 		return false;
 	}
 	systemRead(rom, &header, sizeof(TNeoRomHeader));
@@ -278,7 +275,6 @@ bool neoSystemOpen(const char* szFileName)
 		guiConsoleLogf(" -> magic %08X / %08X", header.magic, NEO_ROM_MAGIC);
 		guiConsoleLogf(" -> version %d / %d", header.version, NEO_ROM_VERSION);
 		guiConsoleLogf(" -> section %d / %d", header.sectionCount, NEOROM_COUNT);
-		ASSERT(0);
 		return false;
 	}
 

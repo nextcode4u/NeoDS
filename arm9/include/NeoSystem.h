@@ -302,7 +302,7 @@ typedef struct _TNeoContext {
 	TCheckPcFunc cpuCheckPcTable[256];
 } TNeoContext;
 
-bool neoSystemInit();
+bool neoSystemInit(const char* directory);
 bool neoSystemOpen(const char* szFileName);
 void neoSystemReset();
 void neoSystemIPCSync();

@@ -1,4 +1,8 @@
 #include "Default.h"
+#include "LaunchPath.h"
+#include "guiConsole.h"
+#include "guiRender.h"
+#include <unistd.h>
 #include <nds/arm9/cache.h>
 #include "EmuSystem.h"
 #include "NeoSystem.h"
@@ -44,7 +48,7 @@ void neoCrt0()
 
 //extern u16 Z80DaaTable[];
 
-int main(void)
+int main(int argc, char* argv[])
 {
 	neoClearContext();
 	DC_FlushAll();
@@ -70,14 +74,33 @@ int main(void)
 
 	//neoCrt0();
 
-	neoSystemInit();
+	char directory[1024];
+	// The save format appends ".cfg" to this basename in a 256-byte buffer.
+	char filename[252];
+	bool requested = argc > 1 && argv && argv[1];
+	bool launch = requested && neoLaunchPath(argv[1], directory, sizeof(directory),
+											filename, sizeof(filename));
+	if(launch && chdir(directory) != 0)
+		launch = false;
+	if(!launch) {
+		// Standalone use remains available; arguments never require root ROMs.
+		if(chdir("sd:/roms/Neo Geo") != 0) chdir("/");
+		if(requested) guiConsoleLog("Could not open the requested .neo path");
+	}
+	neoSystemInit(".");
 
 	guiFrameNew(TGuiLayoutMain);
 	guiSystemProcess();
-	guiFramePush(TGuiLayoutRomSelect);
-
 	g_neo->active = false;
-
+	if(launch) {
+		NEOIPC->globalAudioEnabled = 1;
+		if(neoSystemOpen(filename)) {
+			guiRenderClear();
+			g_neo->active = true;
+		}
+		else NEOIPC->globalAudioEnabled = 0;
+	}
+	if(!g_neo->active) guiFramePush(TGuiLayoutRomSelect);
 	neoSystemExecute();
 
 	return 0;

@@ -24,6 +24,23 @@ Not emulated:
 
 FM audio has already been done in jEnesisDS, so it is possible in theory.  It will be hard to squeeze it into NeoDS, as both the ARM7 and ARM9 are pretty busy.  But I will try.  Most of the graphics in NeoDS are drawn with textured quads.  Emulating raster effects using this method would require more polygons per frame than the DS is capable of (as far as I can tell).  It may be possible to emulate raster effects using the DS 2D hardware, but there are lots of reasons why this would be difficult.
 
+LAUNCHER ARGUMENTS AND DSi SD
+
+This branch builds on DS-Homebrew/NeoDS commit 6cd2725, using BlocksDS.
+Build with `make`; `tools/check.sh` also runs the host path checks.
+
+A compatible loader can pass a converted `.neo` file as argv[1]. Absolute
+`sd:/` paths, spaces and nested folders are accepted. Saves/configuration use
+the same basename with `.cfg`, beside the game. Without an argument, the
+browser opens `/roms/Neo Geo` on DSi SD, falling back to the card root.
+It lists that directory, not its subdirectories. Original arcade ZIPs must
+still be converted with NeoDSConvert and the appropriate BIOS first.
+
+The port keeps SDK FIFO services available for DSi SD, publishes physical
+audio addresses to ARM7 and starts its audio core without a button chord.
+The original emulator and component license terms below remain unchanged.
+Physical DSi compatibility, audio quality and return-to-loader need validation.
+
 USING THE EMULATOR
 
 Required:

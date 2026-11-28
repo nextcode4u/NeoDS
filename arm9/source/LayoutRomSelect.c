@@ -27,7 +27,9 @@ GUIOBJ_IMPLEMENT_END()
 GUIOBJ_IMPLEMENT_HANDLER(TGuiButton, cancelHandler)
 GUIOBJHANDLER_IMPLEMENT(GUIEVENT_SELECTED)
 {
-	guiFramePop();
+	TGuiLayoutRomSelect* pLayout = (TGuiLayoutRomSelect*)guiGetRoot();
+	// There is no emulated machine to resume before the first successful load.
+	if(pLayout->romEnabled) guiFramePop();
 	GUIOBJHANDLER_HANDLE();
 }
 GUIOBJ_IMPLEMENT_END()
