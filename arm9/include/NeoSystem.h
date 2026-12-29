@@ -328,6 +328,11 @@ void neoSystemIrq(u32 irq);
 
 register TNeoContext* g_neo asm("r7");
 
+#ifdef NEO_MAIN_RAM_VIDEO_CACHE
+#define NEO_VIDEO_CACHE
+#else
+#define NEO_VIDEO_CACHE DTCM_BSS
+#endif
 #define NEO_SYSTEM_SECTION DTCM_BSS
 //#define NEO_SYSTEM_SECTION 
 extern TNeoContext g_neoContext;
