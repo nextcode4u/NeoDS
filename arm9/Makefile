@@ -84,6 +84,13 @@ SOURCES_CPP	:= $(shell find -L $(SOURCEDIRS) -name "*.cpp")
 
 DEFINES		+= -D__NDS__ -DARM9
 
+# BlocksDS 2 reserves an IRQ user stack above the data section.
+# Keep 8 KiB of CPU context hot and move the video caches to main RAM.
+ifneq ($(filter v2.%,$(file <$(BLOCKSDS)/version.txt)),)
+DEFINES += -DNEO_MAIN_RAM_VIDEO_CACHE
+DTCM_FLAGS := -Wl,--defsym=__dtcm_data_size=10240
+endif
+
 ARCH		:= -march=armv5te -mtune=arm946e-s
 
 WARNFLAGS	:= -Wall
@@ -118,7 +125,7 @@ CXXFLAGS	+= -std=gnu++14 $(WARNFLAGS) $(DEFINES) $(ARCH) \
 
 LDFLAGS		:= -mthumb -mthumb-interwork $(LIBDIRSFLAGS) \
 		   -Wl,-Map,$(MAP) -Wl,--gc-sections -nostdlib \
-		   -Tarm9/ds_arm9_hi.mem \
+		   $(DTCM_FLAGS) -Tarm9/ds_arm9_hi.mem \
 		   -T$(BLOCKSDS)/sys/crts/ds_arm9.ld \
 		   -Wl,--no-warn-rwx-segments -Wl,-z,noexecstack \
 		   -Wl,--defsym=vfprintf=__i_vfprintf -Wl,--defsym=vfscanf=__i_vfscanf \

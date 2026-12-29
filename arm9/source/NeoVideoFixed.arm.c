@@ -22,7 +22,7 @@ typedef struct _TTileCacheEntry {
 #define TILE_CACHE_SIZE (56*KB / TILE_CACHE_ENTRY_SIZE - 1)
 #define TILE_TABLE_SIZE ((512+128)*2*KB / TILE_CACHE_ENTRY_SIZE)
 
-static TTileCacheEntry g_tileCache[TILE_CACHE_SIZE] DTCM_BSS;
+static TTileCacheEntry g_tileCache[TILE_CACHE_SIZE] NEO_VIDEO_CACHE;
 static u32 g_cacheIndex = 0;
 
 static u16 g_tileTable[TILE_TABLE_SIZE] ALIGN(32);

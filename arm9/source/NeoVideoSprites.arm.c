@@ -63,7 +63,7 @@ typedef struct _TSpriteTransferEntry {
 #define SPRITE_TABLE2_SIZE (64*MB / SPRITE_CACHE2_ENTRY_SIZE)
 
 static u8* g_spriteCache2Ram;
-static TSpriteCacheEntry g_spriteCache[SPRITE_CACHE_COUNT] DTCM_BSS;
+static TSpriteCacheEntry g_spriteCache[SPRITE_CACHE_COUNT] NEO_VIDEO_CACHE;
 static TSpriteCacheEntry* g_spriteCache2;
 static u32 g_spriteCache2Count;
 static u32 g_cacheIndex DTCM_BSS;
