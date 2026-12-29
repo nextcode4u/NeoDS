@@ -26,7 +26,7 @@ FM audio has already been done in jEnesisDS, so it is possible in theory.  It wi
 
 LAUNCHER ARGUMENTS AND DSi SD
 
-This branch builds on DS-Homebrew/NeoDS commit 6cd2725, using BlocksDS.
+This branch builds on DS-Homebrew/NeoDS commit 9b82766, using BlocksDS.
 Build with `make`; `tools/check.sh` also runs the host path checks.
 
 A compatible loader can pass a converted `.neo` file as argv[1]. Absolute

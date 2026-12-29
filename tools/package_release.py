@@ -41,7 +41,7 @@ def main():
         "version": args.version, "commit": git("rev-parse", "HEAD"),
         "repository": "https://github.com/nextcode4u/NeoDS",
         "upstream": "https://github.com/DS-Homebrew/NeoDS",
-        "upstream_commit": "6cd27250b217f244f31b31c33304a87ae35a518e",
+        "upstream_commit": "9b82766b3564773186d49499614b83adf43ba820",
         "sdk": "BlocksDS 1.25.0", "sdk_commit": "da93ad5cda6f3aea01769959b3ef7b3c5dd93673",
         "compiler": subprocess.check_output([str(compiler), "--version"], text=True).splitlines()[0],
         "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),

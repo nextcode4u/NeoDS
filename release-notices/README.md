@@ -7,7 +7,7 @@ do not relicense the inherited code. The converter retains its separate
 MAME/zlib notices in source.
 
 The argv and DSi SD changes build on DS-Homebrew commit
-`6cd27250b217f244f31b31c33304a87ae35a518e`. Keep these notices with the binary.
+`9b82766b3564773186d49499614b83adf43ba820`. Keep these notices with the binary.
 No game, commercial BIOS or converted game is included. A converted `.neo`
 contains the BIOS selected by its owner during conversion.
 
