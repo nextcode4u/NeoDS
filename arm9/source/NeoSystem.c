@@ -45,7 +45,7 @@ static s32 g_pauseCount = 0;
 static bool g_paused = false;
 
 #ifndef NEO_SHIPPING
-static const char* const g_neoRomRegionNames[] = {
+static const char* const g_neoRomRegionNames[] __attribute__((unused)) = {
 	"MainProgram",
 	"Bios",
 	"AudioProgram",
